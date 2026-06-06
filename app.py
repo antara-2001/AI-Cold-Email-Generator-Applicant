@@ -52,7 +52,7 @@ Tone:
 
 FORMAT:
 1. Subject line (1 line)
-2. Email body (short, confident, 2–3 paragraphs max)
+2. Email body (2 short paragraphs max)
 3. Simple closing line
 """
 
@@ -72,7 +72,7 @@ FORMAT:
         return completion.choices[0].message.content
 
     except Exception as e:
-        return f"Error:\n{str(e)}"
+        return f"Error: {str(e)}"
 
 
 # ---------------------------
@@ -94,11 +94,11 @@ You are an expert LinkedIn outreach assistant.
 Write a SHORT LinkedIn connection message from a JOB APPLICANT to a RECRUITER.
 
 STRICT RULES:
-- Max 60–100 words
-- No long paragraphs
-- Friendly but professional tone
-- Must sound natural (not like an email)
-- End with a simple call-to-action (connect or quick chat)
+- 60–100 words max
+- Friendly, natural tone
+- No email formatting
+- Must sound conversational
+- End with a soft CTA (connect / chat)
 
 DETAILS:
 
@@ -133,57 +133,82 @@ Tone:
         return completion.choices[0].message.content
 
     except Exception as e:
-        return f"Error:\n{str(e)}"
+        return f"Error: {str(e)}"
 
 
 # ---------------------------
-# GRADIO UI (TABS)
+# GRADIO UI (FIXED - NO DUPLICATION)
 # ---------------------------
 with gr.Blocks() as demo:
 
-    gr.Markdown("# 📧 AI Outreach Generator")
+    gr.Markdown("# 📧 AI Outreach Generator (Email + LinkedIn)")
 
     with gr.Tab("Cold Email Generator"):
-        email_ui = gr.Interface(
+
+        email_name = gr.Textbox(label="Your Name")
+        email_recruiter = gr.Textbox(label="Recruiter's Name")
+        email_company = gr.Textbox(label="Company Name")
+        email_role = gr.Textbox(label="Target Job Role")
+        email_skills = gr.Textbox(label="Skills (comma separated)")
+        email_exp = gr.Textbox(label="Experience / Projects", lines=3)
+        email_tone = gr.Dropdown(
+            ["Professional", "Confident", "Very Direct"],
+            value="Confident",
+            label="Tone"
+        )
+
+        email_btn = gr.Button("Generate Cold Email")
+        email_output = gr.Textbox(label="Generated Email", lines=12)
+
+        email_btn.click(
             fn=generate_email,
             inputs=[
-                gr.Textbox(label="Your Name"),
-                gr.Textbox(label="Recruiter's Name"),
-                gr.Textbox(label="Company Name"),
-                gr.Textbox(label="Target Job Role"),
-                gr.Textbox(label="Skills (comma separated)"),
-                gr.Textbox(label="Experience / Projects", lines=3),
-                gr.Dropdown(
-                    ["Professional", "Confident", "Very Direct"],
-                    value="Confident",
-                    label="Tone"
-                )
+                email_name,
+                email_recruiter,
+                email_company,
+                email_role,
+                email_skills,
+                email_exp,
+                email_tone
             ],
-            outputs=gr.Textbox(label="Generated Cold Email", lines=15)
+            outputs=email_output
         )
-        email_ui.render()
 
     with gr.Tab("LinkedIn Message Generator"):
-        linkedin_ui = gr.Interface(
+
+        li_name = gr.Textbox(label="Your Name")
+        li_recruiter = gr.Textbox(label="Recruiter's Name")
+        li_company = gr.Textbox(label="Company Name")
+        li_role = gr.Textbox(label="Target Job Role")
+        li_skills = gr.Textbox(label="Skills (comma separated)")
+        li_exp = gr.Textbox(label="Experience / Projects", lines=3)
+        li_tone = gr.Dropdown(
+            ["Professional", "Confident", "Very Direct"],
+            value="Confident",
+            label="Tone"
+        )
+
+        li_btn = gr.Button("Generate LinkedIn Message")
+        li_output = gr.Textbox(label="Generated LinkedIn Message", lines=10)
+
+        li_btn.click(
             fn=generate_linkedin_message,
             inputs=[
-                gr.Textbox(label="Your Name"),
-                gr.Textbox(label="Recruiter's Name"),
-                gr.Textbox(label="Company Name"),
-                gr.Textbox(label="Target Job Role"),
-                gr.Textbox(label="Skills (comma separated)"),
-                gr.Textbox(label="Experience / Projects", lines=3),
-                gr.Dropdown(
-                    ["Professional", "Confident", "Very Direct"],
-                    value="Confident",
-                    label="Tone"
-                )
+                li_name,
+                li_recruiter,
+                li_company,
+                li_role,
+                li_skills,
+                li_exp,
+                li_tone
             ],
-            outputs=gr.Textbox(label="Generated LinkedIn Message", lines=10)
+            outputs=li_output
         )
-        linkedin_ui.render()
 
 
+# ---------------------------
+# LAUNCH
+# ---------------------------
 port = int(os.environ.get("PORT", 7860))
 
 demo.launch(
