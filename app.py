@@ -2,12 +2,9 @@ import os
 import gradio as gr
 from huggingface_hub import InferenceClient
 
-# Load Hugging Face Token from Secrets
 HF_TOKEN = os.getenv("HF_TOKEN")
 
-client = InferenceClient(
-    token=HF_TOKEN
-)
+client = InferenceClient(token=HF_TOKEN)
 
 MODEL = "meta-llama/Llama-3.1-8B-Instruct"
 
@@ -19,143 +16,90 @@ def generate_email(
     job_role,
     skills,
     experience,
-    purpose,
     tone
 ):
 
     prompt = f"""
 You are an expert recruiter outreach assistant.
 
-Write a professional cold email FROM a job applicant TO a recruiter.
+Write a SHORT, HIGH-CONFIDENCE cold email from a JOB APPLICANT to a RECRUITER.
 
-IMPORTANT RULES:
-- The sender is the applicant.
-- The recipient is the recruiter.
-- Never say the applicant is a recruiter.
-- Never write phrases such as:
-  "I am reaching out to you as a recruiter"
-  or
-  "I am a recruiter."
-- The email should be written from the applicant's perspective.
+STRICT RULES:
+- Email must be 100–150 words max
+- No fluff or long introductions
+- Be direct, confident, and professional
+- Applicant is asking for opportunity or referral
+- Never say applicant is a recruiter
 
-Applicant Name:
-{applicant_name}
+DETAILS:
 
-Recruiter Name:
-{recruiter_name}
+Applicant Name: {applicant_name}
+Recruiter Name: {recruiter_name}
+Company: {company_name}
+Target Role: {job_role}
 
-Company:
-{company_name}
-
-Target Role:
-{job_role}
-
-Applicant Skills:
+Skills:
 {skills}
 
-Projects and Experience:
+Experience:
 {experience}
-
-Purpose:
-{purpose}
 
 Tone:
 {tone}
 
-Generate:
-1. A strong subject line
-2. Personalized email body
-3. Professional closing
-
-Keep the email under 250 words.
+FORMAT:
+1. Subject line (1 line)
+2. Email body (short, confident, 2–3 paragraphs max)
+3. Simple closing line
 """
 
     try:
-
         completion = client.chat_completion(
             model=MODEL,
             messages=[
                 {
                     "role": "system",
-                    "content": "You are an expert career coach who writes recruiter outreach emails for job applicants."
+                    "content": "You write crisp, high-impact cold emails for job seekers."
                 },
                 {
                     "role": "user",
                     "content": prompt
                 }
             ],
-            max_tokens=500
+            max_tokens=300
         )
 
         return completion.choices[0].message.content
 
     except Exception as e:
-        return f"Error:\n\n{str(e)}"
+        return f"Error:\n{str(e)}"
 
 
 demo = gr.Interface(
     fn=generate_email,
 
     inputs=[
-        gr.Textbox(
-            label="Your Name",
-            placeholder="Antara Sarkar"
-        ),
-
-        gr.Textbox(
-            label="Recruiter's Name",
-            placeholder="Sarah Johnson"
-        ),
-
-        gr.Textbox(
-            label="Company Name",
-            placeholder="IBM"
-        ),
-
-        gr.Textbox(
-            label="Target Job Role",
-            placeholder="Data Engineer"
-        ),
-
-        gr.Textbox(
-            label="Skills",
-            lines=3,
-            placeholder="Python, SQL, Machine Learning, Data Analytics, Deep Learning"
-        ),
-
-        gr.Textbox(
-            label="Projects / Experience",
-            lines=5,
-            placeholder="AI Job Application Cold Email Generator, AI CCTV Surveillance System, Data Analytics Projects..."
-        ),
-
-        gr.Textbox(
-            label="Purpose",
-            placeholder="Seeking entry-level opportunities and requesting an interview."
-        ),
-
+        gr.Textbox(label="Your Name"),
+        gr.Textbox(label="Recruiter's Name"),
+        gr.Textbox(label="Company Name"),
+        gr.Textbox(label="Target Job Role"),
+        gr.Textbox(label="Skills (comma separated)"),
+        gr.Textbox(label="Experience / Projects", lines=3),
         gr.Dropdown(
-            choices=[
-                "Professional",
-                "Friendly",
-                "Confident"
-            ],
-            value="Professional",
+            ["Professional", "Confident", "Very Direct"],
+            value="Confident",
             label="Tone"
         )
     ],
 
     outputs=gr.Textbox(
         label="Generated Cold Email",
-        lines=20
+        lines=15
     ),
 
-    title="📧 AI Job Application Cold Email Generator",
+    title="📧 AI Job Application Cold Email Generator (Short Version)",
 
-    description="""
-Generate personalized recruiter outreach emails using AI.
-Ideal for students, fresh graduates, and professionals seeking job opportunities.
-"""
+    description="Generate short, confident, recruiter-ready cold emails using AI."
 )
 
 port = int(os.environ.get("PORT", 7860))
