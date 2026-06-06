@@ -2,7 +2,7 @@ import os
 import gradio as gr
 from huggingface_hub import InferenceClient
 
-# Hugging Face Token from Space Secrets
+# Load Hugging Face Token from Secrets
 HF_TOKEN = os.getenv("HF_TOKEN")
 
 client = InferenceClient(
@@ -13,6 +13,7 @@ MODEL = "meta-llama/Llama-3.1-8B-Instruct"
 
 
 def generate_email(
+    applicant_name,
     recruiter_name,
     company_name,
     job_role,
@@ -21,12 +22,33 @@ def generate_email(
     purpose,
     tone
 ):
-    prompt = f"""
-Write a professional cold email from a job applicant to a recruiter.
 
-Recruiter Name: {recruiter_name}
-Company Name: {company_name}
-Target Job Role: {job_role}
+    prompt = f"""
+You are an expert recruiter outreach assistant.
+
+Write a professional cold email FROM a job applicant TO a recruiter.
+
+IMPORTANT RULES:
+- The sender is the applicant.
+- The recipient is the recruiter.
+- Never say the applicant is a recruiter.
+- Never write phrases such as:
+  "I am reaching out to you as a recruiter"
+  or
+  "I am a recruiter."
+- The email should be written from the applicant's perspective.
+
+Applicant Name:
+{applicant_name}
+
+Recruiter Name:
+{recruiter_name}
+
+Company:
+{company_name}
+
+Target Role:
+{job_role}
 
 Applicant Skills:
 {skills}
@@ -40,30 +62,29 @@ Purpose:
 Tone:
 {tone}
 
-Requirements:
-- Generate an engaging subject line.
-- Introduce the applicant professionally.
-- Highlight relevant skills and projects.
-- Explain why the applicant is interested in the role.
-- Request an opportunity to connect or interview.
-- Keep the email under 250 words.
-- Maintain a professional tone.
+Generate:
+1. A strong subject line
+2. Personalized email body
+3. Professional closing
+
+Keep the email under 250 words.
 """
 
     try:
+
         completion = client.chat_completion(
             model=MODEL,
             messages=[
                 {
                     "role": "system",
-                    "content": "You are an expert career coach and recruiter outreach specialist."
+                    "content": "You are an expert career coach who writes recruiter outreach emails for job applicants."
                 },
                 {
                     "role": "user",
                     "content": prompt
                 }
             ],
-            max_tokens=500,
+            max_tokens=500
         )
 
         return completion.choices[0].message.content
@@ -74,32 +95,45 @@ Requirements:
 
 demo = gr.Interface(
     fn=generate_email,
+
     inputs=[
         gr.Textbox(
-            label="Recruiter Name",
-            placeholder="e.g., Sarah Johnson"
+            label="Your Name",
+            placeholder="Antara Sarkar"
         ),
+
+        gr.Textbox(
+            label="Recruiter's Name",
+            placeholder="Sarah Johnson"
+        ),
+
         gr.Textbox(
             label="Company Name",
-            placeholder="e.g., IBM"
+            placeholder="IBM"
         ),
+
         gr.Textbox(
             label="Target Job Role",
-            placeholder="e.g., Data Engineer"
+            placeholder="Data Engineer"
         ),
+
         gr.Textbox(
             label="Skills",
-            placeholder="Python, SQL, Machine Learning, Data Analytics"
+            lines=3,
+            placeholder="Python, SQL, Machine Learning, Data Analytics, Deep Learning"
         ),
+
         gr.Textbox(
             label="Projects / Experience",
-            lines=4,
-            placeholder="AI Cold Email Generator, AI CCTV Surveillance System, Internship Experience..."
+            lines=5,
+            placeholder="AI Job Application Cold Email Generator, AI CCTV Surveillance System, Data Analytics Projects..."
         ),
+
         gr.Textbox(
             label="Purpose",
             placeholder="Seeking entry-level opportunities and requesting an interview."
         ),
+
         gr.Dropdown(
             choices=[
                 "Professional",
@@ -110,18 +144,23 @@ demo = gr.Interface(
             label="Tone"
         )
     ],
+
     outputs=gr.Textbox(
         label="Generated Cold Email",
         lines=20
     ),
+
     title="📧 AI Job Application Cold Email Generator",
+
     description="""
-Generate personalized cold emails for recruiters using AI.
-Perfect for job seekers, fresh graduates, and career switchers.
+Generate personalized recruiter outreach emails using AI.
+Ideal for students, fresh graduates, and professionals seeking job opportunities.
 """
 )
 
+port = int(os.environ.get("PORT", 7860))
+
 demo.launch(
     server_name="0.0.0.0",
-    server_port=7860
+    server_port=port
 )
