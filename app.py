@@ -28,7 +28,7 @@ You are an expert recruiter outreach assistant.
 Write a SHORT, HIGH-CONFIDENCE cold email from a JOB APPLICANT to a RECRUITER.
 
 STRICT RULES:
-- Email must be 150–200 words max
+- Email must be 180–200 words max
 - No fluff or long introductions
 - Be direct, confident, and professional
 - Applicant is asking for opportunity or referral
@@ -94,7 +94,7 @@ You are an expert LinkedIn outreach assistant.
 Write a SHORT LinkedIn connection message from a JOB APPLICANT to a RECRUITER.
 
 STRICT RULES:
-- 60–100 words max
+- 100–150 words max
 - Friendly, natural tone
 - No email formatting
 - Must sound conversational
